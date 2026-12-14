@@ -72,6 +72,8 @@ export default function Home() {
   const currentStyle = STYLES.find((s) => s.id === style) ?? STYLES[0];
   // Attente d'un job : on peut arrêter d'attendre (le serveur finit quand même, le résultat arrive dans la galerie).
   const abortRef = useRef<AbortController | null>(null);
+  const [galleryError, setGalleryError] = useState(false);
+  const retryGalleryRef = useRef<() => void>(() => {});
   useEffect(() => { document.title = `${currentStyle.label} Maker`; }, [currentStyle.label]);
 
   // Modes
@@ -162,17 +164,30 @@ export default function Home() {
     }
     let pending: string | null = null;
     try { pending = localStorage.getItem(PENDING_KEY); } catch { /* idem */ }
-    listJobs().then(jobs => {
-      setGallery(jobs.map(jobToGalleryImage));
-      if (pending) {
-        // Reprise après rechargement ou onglet endormi : on reprend l'attente du job en cours.
-        setLoading(true);
-        finishJob(pending)
-          .catch(err => setError(err instanceof Error ? err.message : "Erreur de génération."))
-          .finally(() => setLoading(false));
-      }
-    }).catch(console.error);
-    return () => stopCamera();
+    let resumed = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const load = () => {
+      listJobs().then(jobs => {
+        setGalleryError(false);
+        setGallery(jobs.map(jobToGalleryImage));
+        if (pending && !resumed) {
+          // Reprise après rechargement ou onglet endormi : on reprend l'attente du job en cours.
+          resumed = true;
+          setLoading(true);
+          finishJob(pending)
+            .catch(err => setError(err instanceof Error ? err.message : "Erreur de génération."))
+            .finally(() => setLoading(false));
+        }
+      }).catch(err => {
+        console.error(err);
+        // API injoignable (redémarrage, surcharge) : on le dit, et on réessaie toute seule.
+        setGalleryError(true);
+        timer = setTimeout(load, 10000);
+      });
+    };
+    retryGalleryRef.current = () => { clearTimeout(timer); load(); };
+    load();
+    return () => { clearTimeout(timer); stopCamera(); };
   }, []);
 
   // Le <video> n'existe qu'après le rendu : on y branche le flux une fois la caméra ouverte.
@@ -594,7 +609,14 @@ export default function Home() {
                     <Link2 size={14} aria-hidden="true" /> {linkCopied ? "Lien copié" : "Copier mon lien d'accès"}
                   </button>
                 </div>
-                {gallery.length === 0 && !loading ? (
+                {galleryError && gallery.length === 0 ? (
+                    <div role="alert" className="h-64 flex flex-col items-center justify-center gap-3 text-center text-slate-700 border-4 border-dashed border-red-300 rounded-3xl bg-red-50 p-4">
+                      <AlertCircle size={40} className="text-red-700" aria-hidden="true" />
+                      <p className="font-bold">Impossible de charger tes créations.</p>
+                      <p className="text-sm">Le serveur ne répond pas (il redémarre peut-être). Nouvel essai automatique toutes les 10 s.</p>
+                      <button type="button" onClick={() => retryGalleryRef.current()} className="min-h-11 px-4 rounded-full border-2 border-slate-900 bg-white hover:bg-accent-200 font-black text-sm">Réessayer maintenant</button>
+                    </div>
+                ) : gallery.length === 0 && !loading ? (
                     <div className="h-64 flex flex-col items-center justify-center text-slate-600 border-4 border-dashed border-slate-300 rounded-3xl bg-slate-50/50">
                       <Sparkles size={48} className="mb-4 opacity-40" />
                       <p className="font-bold">Aucune image pour l&apos;instant</p>
