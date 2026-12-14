@@ -1,8 +1,10 @@
 # 🍩 Simpsons Generator — Frontend
 
-Interface Next.js du générateur d'images Simpsons : texte-vers-image,
+Interface Next.js du générateur d'images (Simpsons, South Park, Naruto) : texte-vers-image,
 img2img, structure (ControlNet Canny) et inpainting, avec galerie, caméra et
-éditeur de masque.
+éditeur de masque. On choisit d'abord l'anime : la page prend sa couleur d'accent, sa police
+(Patrick Hand pour South Park, Permanent Marker pour Naruto, via `next/font`), ses formes et son fond SVG ;
+les « Idées rapides » changent aussi.
 
 C'est le frontend de [`simpsons-generator`](https://github.com/bagus-full-stack/simpsons-generator)
 (API FastAPI + Stable Diffusion) — un dépôt Git séparé, à cloner à côté de
@@ -45,6 +47,9 @@ centralise tous les appels réseau.
 - Le client attend le résultat jusqu'à 15 minutes : un job peut patienter derrière d'autres (le serveur n'en traite qu'un à la fois) et une génération dure plusieurs minutes sur un serveur CPU. Un chronomètre s'affiche pendant l'attente ; le job en cours est repris si l'onglet est rechargé.
 - « Mes créations » ne montre que les images de ce navigateur : un identifiant secret (`simpsons.clientId`, dans `localStorage`) est envoyé à l'API dans l'en-tête `X-Client-Id`. Le bouton « Copier mon lien d'accès » donne un lien `?code=…` qui reprend cet identifiant sur un autre appareil. Pas de suppression (l'API n'expose pas de `DELETE`).
 - Les suggestions sont en anglais : le modèle est entraîné sur des prompts anglais.
+- Le style choisi part dans le champ `style` de chaque requête. Chaque carte de la galerie affiche son style, et les téléchargements s'appellent `<style>-<prompt>.png`.
+- « Arrêter d'attendre » interrompt le suivi du job (le serveur le termine quand même : l'image arrive dans la galerie au rechargement). Les flèches du clavier changent de style dans le sélecteur.
+- Thème : `app/globals.css` définit une palette (`--a100…--a500`), des rayons, une police et un fond par `data-style` posé sur `<main>`. Le build télécharge les polices Google Fonts.
 
 ## Structure
 
