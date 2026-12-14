@@ -14,7 +14,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Simpsons Maker",
-  description: "Transforme n'importe qui en personnage des Simpson.",
+  description: "Transforme un texte ou une photo en personnage des Simpsons, de South Park ou de Naruto.",
 };
 
 export default function RootLayout({

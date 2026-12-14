@@ -62,7 +62,12 @@ async function parseJobResponse(res: Response): Promise<Job> {
     const body = await res.json().catch(() => null);
     // FastAPI renvoie `detail` en liste d'objets pour une erreur de validation (422) : pas un texte.
     const detail = typeof body?.detail === "string" ? body.detail : null;
-    throw new Error(detail || (res.status === 422 ? "Requête invalide (vérifiez la description)." : `Erreur serveur (${res.status})`));
+    const byStatus: Record<number, string> = {
+      422: "Requête invalide (vérifiez la description).",
+      429: "Trop de demandes : attends une minute puis réessaie.",
+      503: "Serveur occupé : réessaie dans quelques minutes.",
+    };
+    throw new Error(detail || byStatus[res.status] || `Erreur serveur (${res.status}). Réessaie dans un instant.`);
   }
   return res.json();
 }
@@ -104,9 +109,10 @@ const POLL_TIMEOUT_MS = 900_000;
 const TERMINAL_STATUSES: JobStatus[] = ["done", "failed", "rejected"];
 
 /** Interroge GET /jobs/{id} jusqu'à ce que le job atteigne un statut terminal. */
-export async function pollJob(id: string): Promise<Job> {
+export async function pollJob(id: string, signal?: AbortSignal): Promise<Job> {
   const start = Date.now();
   while (Date.now() - start < POLL_TIMEOUT_MS) {
+    if (signal?.aborted) throw new DOMException("Attente arrêtée", "AbortError");
     const job = await getJob(id);
     if (TERMINAL_STATUSES.includes(job.status)) return job;
     await new Promise((resolve) => setTimeout(resolve, POLL_INTERVAL_MS));

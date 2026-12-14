@@ -10,6 +10,18 @@
 [data-style="southpark"] { --a100: #e0f2fe; --a200: #bae6fd; --a400: #38bdf8; --a500: #0ea5e9; }
 [data-style="naruto"]    { --a100: #ffedd5; --a200: #fed7aa; --a400: #fb923c; --a500: #f97316; }
 
+/* Forme et typo propres à chaque anime (polices système : rien à télécharger). Simpsons garde les valeurs par défaut. */
+[data-style="southpark"] {
+  --radius-xl: 0.25rem; --radius-3xl: 0.5rem; --radius-full: 0.375rem; /* papier découpé : coins presque droits */
+  font-family: "Comic Sans MS", "Comic Neue", "Chalkboard SE", sans-serif;
+}
+[data-style="southpark"] h1 { text-shadow: 3px 3px 0 var(--a400); letter-spacing: 0.02em; }
+[data-style="naruto"] {
+  --radius-xl: 0; --radius-3xl: 0; --radius-full: 0; /* kunaï : angles vifs */
+  font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+}
+[data-style="naruto"] h1 { font-family: Impact, "Arial Narrow", sans-serif; font-style: italic; letter-spacing: 0.06em; transform: skewX(-8deg); transform-origin: left; }
+
 @theme inline {
   --color-accent-100: var(--a100);
   --color-accent-200: var(--a200);
@@ -32,10 +44,8 @@ body {
   outline-offset: 2px;
 }
 
+/* Mouvement réduit : plus de transitions ni d'effets décoratifs, mais le spinner reste (il indique que ça travaille). */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
+  *, *::before, *::after { transition-duration: 0.01ms !important; }
+  .animate-pulse, .animate-in { animation: none !important; }
 }

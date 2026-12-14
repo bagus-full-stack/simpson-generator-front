@@ -11,13 +11,18 @@ import { type Job, type Style, submitTextJob, submitImageJob, pollJob, listJobs,
 
 type Mode = "text" | "image" | "pose" | "inpaint";
 
-const STYLES: { id: Style; label: string }[] = [
-  { id: "simpsons", label: "Simpsons" },
-  { id: "southpark", label: "South Park" },
-  { id: "naruto", label: "Naruto" },
+// Chaque anime a son libellé, son accroche et ses idées rapides (en anglais : le modèle est entraîné sur des prompts anglais).
+const STYLES: { id: Style; label: string; tagline: string; suggestions: string[] }[] = [
+  { id: "simpsons", label: "Simpsons", tagline: "Peau jaune, contours noirs, Springfield.",
+    suggestions: ["Elon Musk", "Walter White", "Batman", "A cute cat"] },
+  { id: "southpark", label: "South Park", tagline: "Silhouettes de papier découpé, yeux ronds.",
+    suggestions: ["Donald Trump", "Harry Potter", "A zombie", "A tourist alien"] },
+  { id: "naruto", label: "Naruto", tagline: "Ninja, bandeau, traits d'anime.",
+    suggestions: ["Batman", "Marilyn Monroe", "A samurai cat", "Zombie apocalypse"] },
 ];
+const STYLE_LABEL: Record<Style, string> = { simpsons: "Simpsons", southpark: "South Park", naruto: "Naruto" };
 
-interface GeneratedImage { id: string; url: string; prompt: string; timestamp: number; duration: string; }
+interface GeneratedImage { id: string; url: string; prompt: string; style: Style; timestamp: number; duration: string; }
 
 interface ModeOption { id: Mode; icon: LucideIcon; label: string; hint: string; }
 
@@ -38,6 +43,7 @@ function jobToGalleryImage(job: Job): GeneratedImage {
     id: job.id,
     url: job.image_url ?? "",
     prompt: job.prompt,
+    style: job.style ?? "simpsons",
     timestamp: new Date(job.created_at).getTime(),
     duration: job.duration_ms != null ? formatDuration(job.duration_ms) : "—",
   };
@@ -56,12 +62,6 @@ function clearPending() {
 const ITEMS_PER_PAGE = 6;
 const STEPS = 30; // ignoré en mode turbo (toujours 6 étapes côté serveur)
 
-// En anglais : le modèle est entraîné sur des prompts anglais.
-const SUGGESTIONS = [
-  "Elon Musk", "Walter White", "Batman", "Marilyn Monroe",
-  "A cute cat", "Zombie apocalypse", "Harry Potter", "A tourist alien"
-];
-
 export default function Home() {
   const [gallery, setGallery] = useState<GeneratedImage[]>([]);
   const [loading, setLoading] = useState(false);
@@ -69,6 +69,10 @@ export default function Home() {
   const [selectedImage, setSelectedImage] = useState<GeneratedImage | null>(null);
   const [isTurbo, setIsTurbo] = useState(true);
   const [style, setStyle] = useState<Style>("simpsons");
+  const currentStyle = STYLES.find((s) => s.id === style) ?? STYLES[0];
+  // Attente d'un job : on peut arrêter d'attendre (le serveur finit quand même, le résultat arrive dans la galerie).
+  const abortRef = useRef<AbortController | null>(null);
+  useEffect(() => { document.title = `${currentStyle.label} Maker`; }, [currentStyle.label]);
 
   // Modes
   const [mode, setMode] = useState<Mode>("text");
@@ -133,8 +137,10 @@ export default function Home() {
 
   // Attend la fin d'un job, l'ajoute à la galerie ; lève une erreur lisible sinon.
   const finishJob = async (id: string) => {
+    const controller = new AbortController();
+    abortRef.current = controller;
     try {
-      const finished = await pollJob(id);
+      const finished = await pollJob(id, controller.signal);
       if (finished.status !== "done" || !finished.image_url) {
         throw new Error(finished.error || "La génération a échoué.");
       }
@@ -142,8 +148,11 @@ export default function Home() {
       setCurrentPage(1);
     } finally {
       clearPending();
+      abortRef.current = null;
     }
   };
+
+  const stopWaiting = () => abortRef.current?.abort();
 
   useEffect(() => {
     const code = new URLSearchParams(window.location.search).get("code");
@@ -323,7 +332,13 @@ export default function Home() {
       await finishJob(job.id);
     } catch (err) {
       console.error(err);
-      setError(err instanceof Error ? err.message : "Erreur de génération.");
+      if (err instanceof DOMException && err.name === "AbortError") {
+        setError("Attente arrêtée. La génération continue sur le serveur : recharge la page plus tard pour voir l'image dans ta galerie.");
+      } else if (err instanceof TypeError) {
+        setError("Impossible de joindre le serveur. Vérifie ta connexion puis réessaie.");
+      } else {
+        setError(err instanceof Error ? err.message : "Erreur de génération.");
+      }
     } finally {
       setLoading(false);
     }
@@ -342,7 +357,7 @@ export default function Home() {
                   <div className="text-white font-bold bg-white/20 px-4 py-2 rounded-full flex gap-2 items-center">
                     <Clock size={18}/> {selectedImage.duration}
                   </div>
-                  <button onClick={() => downloadImage(selectedImage.url, `simpson-${selectedImage.prompt}.png`)} className="bg-accent-400 hover:bg-accent-200 text-slate-900 px-6 py-3 rounded-full font-bold flex items-center gap-2 transition-colors">
+                  <button onClick={() => downloadImage(selectedImage.url, `${selectedImage.style}-${selectedImage.prompt}.png`)} className="bg-accent-400 hover:bg-accent-200 text-slate-900 px-6 py-3 rounded-full font-bold flex items-center gap-2 transition-colors">
                     <Download size={20}/> Télécharger HD
                   </button>
                 </div>
@@ -356,7 +371,7 @@ export default function Home() {
           <div className="lg:col-span-1 space-y-6">
             <div className="bg-white p-6 rounded-3xl shadow-xl border-4 border-slate-900">
               <h1 className="text-3xl font-black mb-1 uppercase tracking-wider text-balance">{STYLES.find((s) => s.id === style)?.label} Maker</h1>
-              <p className="text-sm text-slate-600 mb-4">Transforme un texte ou une photo en personnage de dessin animé.</p>
+              <p className="text-sm text-slate-600 mb-4">{currentStyle.tagline}</p>
 
               {/* SÉLECTEUR DE STYLE */}
               <p className="text-xs font-bold text-slate-600 mb-2 uppercase">Choisis ton univers</p>
@@ -364,6 +379,17 @@ export default function Home() {
                 {STYLES.map((s) => (
                     <button
                         key={s.id} type="button" role="radio" aria-checked={style === s.id} onClick={() => setStyle(s.id)}
+                        tabIndex={style === s.id ? 0 : -1}
+                        onKeyDown={(e) => {
+                          // Flèches : on change de style comme dans un vrai groupe de radios.
+                          const step = e.key === "ArrowRight" || e.key === "ArrowDown" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowUp" ? -1 : 0;
+                          if (!step) return;
+                          e.preventDefault();
+                          const next = STYLES[(STYLES.findIndex((x) => x.id === s.id) + step + STYLES.length) % STYLES.length];
+                          setStyle(next.id);
+                          (e.currentTarget.parentElement?.querySelector(`[data-style-id="${next.id}"]`) as HTMLElement | null)?.focus();
+                        }}
+                        data-style-id={s.id}
                         className={`min-h-11 rounded-xl border-2 font-bold text-xs transition-all ${style === s.id ? "bg-accent-100 border-slate-900 text-slate-900" : "bg-slate-50 border-slate-300 text-slate-600 hover:border-slate-900"}`}
                     >
                       {s.label}
@@ -397,7 +423,7 @@ export default function Home() {
                   <div className="mt-2">
                     <p className="text-xs font-bold text-slate-600 mb-2 flex items-center gap-1"><Lightbulb size={12} /> Idées rapides :</p>
                     <div className="flex flex-wrap gap-2">
-                      {SUGGESTIONS.map((s) => (
+                      {currentStyle.suggestions.map((s) => (
                           <button key={s} type="button" onClick={() => setPrompt(s)} className="bg-slate-50 hover:bg-accent-100 hover:border-slate-900 border border-slate-300 text-slate-700 text-xs font-bold min-h-11 px-3 rounded-full transition-all active:scale-95">{s}</button>
                       ))}
                     </div>
@@ -540,6 +566,9 @@ export default function Home() {
                 {loading && (
                     <p className="mt-4 p-3 bg-accent-100 border-2 border-accent-500 rounded-lg text-sm font-bold">
                       Génération en cours ({elapsedLabel}). Cela peut prendre plusieurs minutes : garde cet onglet ouvert, l&apos;image apparaîtra dans la galerie.
+                      <button type="button" onClick={stopWaiting} className="mt-2 block min-h-11 px-3 rounded-full border-2 border-slate-900 bg-white hover:bg-accent-200 text-xs font-black">
+                        Arrêter d&apos;attendre
+                      </button>
                     </p>
                 )}
               </div>
@@ -586,12 +615,14 @@ export default function Home() {
                           <div key={img.id} className="relative group bg-white p-2 rounded-xl border-2 border-slate-300 hover:border-slate-900 transition-all hover:-translate-y-0.5 hover:shadow-xl">
                             <div className="absolute top-3 left-3 z-10 bg-black/70 text-white text-xs font-bold px-2 py-0.5 rounded-full flex items-center gap-1"><Clock size={12}/> {img.duration}</div>
                             <button type="button" onClick={() => setSelectedImage(img)} aria-label={`Agrandir : ${img.prompt}`} className="block w-full overflow-hidden rounded-lg">
-                              <img src={img.url} alt="" className="w-full aspect-square object-cover bg-slate-100 transition-transform group-hover:scale-[1.03]"/>
+                              <img src={img.url} alt="" loading="lazy" decoding="async" className="w-full aspect-square object-cover bg-slate-100 transition-transform group-hover:scale-[1.03]"/>
                             </button>
-                            <p className="mt-2 text-xs font-bold text-slate-700 line-clamp-1">{img.prompt}</p>
+                            <p className="mt-2 text-xs font-bold text-slate-700 line-clamp-1">
+                              <span className="mr-1 px-1.5 py-0.5 rounded-full bg-accent-200 text-slate-900">{STYLE_LABEL[img.style]}</span>{img.prompt}
+                            </p>
                             <div className="absolute bottom-10 right-3 flex gap-2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
                               <button type="button" onClick={() => setSelectedImage(img)} aria-label="Agrandir" className="bg-white text-slate-900 shadow p-3 rounded-full hover:bg-accent-200"><Maximize2 size={20} /></button>
-                              <button type="button" onClick={() => downloadImage(img.url, `simpson-${img.prompt}.png`)} aria-label="Télécharger" className="bg-white text-slate-900 shadow p-3 rounded-full hover:bg-accent-200"><Download size={20} /></button>
+                              <button type="button" onClick={() => downloadImage(img.url, `${img.style}-${img.prompt}.png`)} aria-label="Télécharger" className="bg-white text-slate-900 shadow p-3 rounded-full hover:bg-accent-200"><Download size={20} /></button>
                             </div>
                           </div>
                       ))}
