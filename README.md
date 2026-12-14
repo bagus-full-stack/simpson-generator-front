@@ -49,6 +49,7 @@ centralise tous les appels réseau.
 - Les suggestions sont en anglais : le modèle est entraîné sur des prompts anglais.
 - Le style choisi part dans le champ `style` de chaque requête. Chaque carte de la galerie affiche son style, et les téléchargements s'appellent `<style>-<prompt>.png`.
 - « Arrêter d'attendre » interrompt le suivi du job (le serveur le termine quand même : l'image arrive dans la galerie au rechargement). Les flèches du clavier changent de style dans le sélecteur.
+- Si l'API ne répond pas (redémarrage, surcharge), la galerie affiche une erreur au lieu de « Aucune image » et réessaie toute seule toutes les 10 s ; un bouton « Réessayer maintenant » force un nouvel essai.
 - Thème : `app/globals.css` définit une palette (`--a100…--a500`), des rayons, une police et un fond par `data-style` posé sur `<main>`. Le build télécharge les polices Google Fonts.
 
 ## Structure
