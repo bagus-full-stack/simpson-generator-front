@@ -7,17 +7,23 @@ import {
   Lightbulb, ChevronLeft, ChevronRight, Camera, Link2, SwitchCamera,
   type LucideIcon
 } from "lucide-react";
-import { type Job, submitTextJob, submitImageJob, pollJob, listJobs, downloadImage, getClientId, adoptClientId } from "./lib/api";
+import { type Job, type Style, submitTextJob, submitImageJob, pollJob, listJobs, downloadImage, getClientId, adoptClientId } from "./lib/api";
 
 type Mode = "text" | "image" | "pose" | "inpaint";
+
+const STYLES: { id: Style; label: string }[] = [
+  { id: "simpsons", label: "Simpsons" },
+  { id: "southpark", label: "South Park" },
+  { id: "naruto", label: "Naruto" },
+];
 
 interface GeneratedImage { id: string; url: string; prompt: string; timestamp: number; duration: string; }
 
 interface ModeOption { id: Mode; icon: LucideIcon; label: string; hint: string; }
 
 const MODES: ModeOption[] = [
-  { id: "text", icon: Type, label: "Texte", hint: "Décris un personnage, il devient un Simpson." },
-  { id: "image", icon: ImageIcon, label: "Ma photo", hint: "Ta photo devient un personnage des Simpsons." },
+  { id: "text", icon: Type, label: "Texte", hint: "Décris un personnage, il prend le style choisi." },
+  { id: "image", icon: ImageIcon, label: "Ma photo", hint: "Ta photo devient un personnage dans le style choisi." },
   { id: "pose", icon: Box, label: "Pose", hint: "Garde la pose de ta photo, change le personnage." },
   { id: "inpaint", icon: Eraser, label: "Retouche", hint: "Peins la zone de la photo à remplacer." },
 ];
@@ -62,6 +68,7 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null);
   const [selectedImage, setSelectedImage] = useState<GeneratedImage | null>(null);
   const [isTurbo, setIsTurbo] = useState(true);
+  const [style, setStyle] = useState<Style>("simpsons");
 
   // Modes
   const [mode, setMode] = useState<Mode>("text");
@@ -288,12 +295,13 @@ export default function Home() {
       let job: Job;
 
       if (mode === "text") {
-        job = await submitTextJob(text, STEPS, isTurbo);
+        job = await submitTextJob(text, STEPS, isTurbo, style);
       } else {
         const formData = new FormData();
         formData.append("prompt", text);
         formData.append("steps", STEPS.toString());
         formData.append("turbo_mode", isTurbo.toString());
+        formData.append("style", style);
 
         if (mode === "image") {
           formData.append("file", selectedFile!);
@@ -348,7 +356,19 @@ export default function Home() {
           <div className="lg:col-span-1 space-y-6">
             <div className="bg-white p-6 rounded-3xl shadow-xl border-4 border-slate-900">
               <h1 className="text-3xl font-black mb-1 uppercase tracking-wider text-balance">Simpsons Maker</h1>
-              <p className="text-sm text-slate-600 mb-6">Transforme un texte ou une photo en personnage des Simpsons.</p>
+              <p className="text-sm text-slate-600 mb-4">Transforme un texte ou une photo en personnage de dessin animé.</p>
+
+              {/* SÉLECTEUR DE STYLE */}
+              <div role="radiogroup" aria-label="Style" className="grid grid-cols-3 gap-2 mb-4">
+                {STYLES.map((s) => (
+                    <button
+                        key={s.id} type="button" role="radio" aria-checked={style === s.id} onClick={() => setStyle(s.id)}
+                        className={`min-h-11 rounded-xl border-2 font-bold text-xs transition-all ${style === s.id ? "bg-yellow-100 border-slate-900 text-slate-900" : "bg-slate-50 border-slate-300 text-slate-600 hover:border-slate-900"}`}
+                    >
+                      {s.label}
+                    </button>
+                ))}
+              </div>
 
               {/* SÉLECTEUR DE MODE */}
               <div role="tablist" aria-label="Mode de génération" className="grid grid-cols-4 bg-slate-100 p-1 rounded-xl mb-2 gap-1">

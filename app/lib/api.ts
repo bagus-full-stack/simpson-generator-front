@@ -13,10 +13,13 @@ const API_KEY = process.env.NEXT_PUBLIC_API_KEY;
 
 export type JobStatus = "queued" | "running" | "done" | "failed" | "rejected";
 
+export type Style = "simpsons" | "southpark" | "naruto";
+
 export interface Job {
   id: string;
   mode: string;
   prompt: string;
+  style: Style;
   status: JobStatus;
   image_url: string | null;
   error: string | null;
@@ -64,11 +67,11 @@ async function parseJobResponse(res: Response): Promise<Job> {
   return res.json();
 }
 
-export async function submitTextJob(prompt: string, steps: number, turbo: boolean): Promise<Job> {
+export async function submitTextJob(prompt: string, steps: number, turbo: boolean, style: Style): Promise<Job> {
   const res = await fetch(`${API_URL}/jobs/text`, {
     method: "POST",
     headers: authHeaders({ "Content-Type": "application/json" }),
-    body: JSON.stringify({ character_name: prompt, steps, turbo_mode: turbo }),
+    body: JSON.stringify({ character_name: prompt, steps, turbo_mode: turbo, style }),
   });
   return parseJobResponse(res);
 }
