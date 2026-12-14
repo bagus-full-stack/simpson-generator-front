@@ -5,7 +5,16 @@
   --foreground: #171717;
 }
 
+/* Couleur d'accent de l'anime choisi (attribut data-style posé sur <main>). */
+[data-style="simpsons"]  { --a100: #fef9c3; --a200: #fef08a; --a400: #facc15; --a500: #eab308; }
+[data-style="southpark"] { --a100: #e0f2fe; --a200: #bae6fd; --a400: #38bdf8; --a500: #0ea5e9; }
+[data-style="naruto"]    { --a100: #ffedd5; --a200: #fed7aa; --a400: #fb923c; --a500: #f97316; }
+
 @theme inline {
+  --color-accent-100: var(--a100);
+  --color-accent-200: var(--a200);
+  --color-accent-400: var(--a400);
+  --color-accent-500: var(--a500);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --font-sans: var(--font-geist-sans);

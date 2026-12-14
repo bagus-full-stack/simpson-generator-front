@@ -330,7 +330,7 @@ export default function Home() {
   };
 
   return (
-      <main className="min-h-screen bg-yellow-400 p-4 md:p-8 font-sans text-slate-900">
+      <main data-style={style} className="min-h-screen bg-accent-400 p-4 md:p-8 font-sans text-slate-900 transition-colors duration-300">
 
         {/* MODALE ZOOM */}
         {selectedImage && (
@@ -342,7 +342,7 @@ export default function Home() {
                   <div className="text-white font-bold bg-white/20 px-4 py-2 rounded-full flex gap-2 items-center">
                     <Clock size={18}/> {selectedImage.duration}
                   </div>
-                  <button onClick={() => downloadImage(selectedImage.url, `simpson-${selectedImage.prompt}.png`)} className="bg-yellow-400 hover:bg-yellow-300 text-slate-900 px-6 py-3 rounded-full font-bold flex items-center gap-2 transition-colors">
+                  <button onClick={() => downloadImage(selectedImage.url, `simpson-${selectedImage.prompt}.png`)} className="bg-accent-400 hover:bg-accent-200 text-slate-900 px-6 py-3 rounded-full font-bold flex items-center gap-2 transition-colors">
                     <Download size={20}/> Télécharger HD
                   </button>
                 </div>
@@ -355,15 +355,16 @@ export default function Home() {
           {/* CONTROLES */}
           <div className="lg:col-span-1 space-y-6">
             <div className="bg-white p-6 rounded-3xl shadow-xl border-4 border-slate-900">
-              <h1 className="text-3xl font-black mb-1 uppercase tracking-wider text-balance">Simpsons Maker</h1>
+              <h1 className="text-3xl font-black mb-1 uppercase tracking-wider text-balance">{STYLES.find((s) => s.id === style)?.label} Maker</h1>
               <p className="text-sm text-slate-600 mb-4">Transforme un texte ou une photo en personnage de dessin animé.</p>
 
               {/* SÉLECTEUR DE STYLE */}
+              <p className="text-xs font-bold text-slate-600 mb-2 uppercase">Choisis ton univers</p>
               <div role="radiogroup" aria-label="Style" className="grid grid-cols-3 gap-2 mb-4">
                 {STYLES.map((s) => (
                     <button
                         key={s.id} type="button" role="radio" aria-checked={style === s.id} onClick={() => setStyle(s.id)}
-                        className={`min-h-11 rounded-xl border-2 font-bold text-xs transition-all ${style === s.id ? "bg-yellow-100 border-slate-900 text-slate-900" : "bg-slate-50 border-slate-300 text-slate-600 hover:border-slate-900"}`}
+                        className={`min-h-11 rounded-xl border-2 font-bold text-xs transition-all ${style === s.id ? "bg-accent-100 border-slate-900 text-slate-900" : "bg-slate-50 border-slate-300 text-slate-600 hover:border-slate-900"}`}
                     >
                       {s.label}
                     </button>
@@ -397,7 +398,7 @@ export default function Home() {
                     <p className="text-xs font-bold text-slate-600 mb-2 flex items-center gap-1"><Lightbulb size={12} /> Idées rapides :</p>
                     <div className="flex flex-wrap gap-2">
                       {SUGGESTIONS.map((s) => (
-                          <button key={s} type="button" onClick={() => setPrompt(s)} className="bg-slate-50 hover:bg-yellow-100 hover:border-slate-900 border border-slate-300 text-slate-700 text-xs font-bold min-h-11 px-3 rounded-full transition-all active:scale-95">{s}</button>
+                          <button key={s} type="button" onClick={() => setPrompt(s)} className="bg-slate-50 hover:bg-accent-100 hover:border-slate-900 border border-slate-300 text-slate-700 text-xs font-bold min-h-11 px-3 rounded-full transition-all active:scale-95">{s}</button>
                       ))}
                     </div>
                   </div>
@@ -472,7 +473,7 @@ export default function Home() {
                                     onDragOver={(e) => { e.preventDefault(); setIsDragging(true); }}
                                     onDragLeave={() => setIsDragging(false)}
                                     onDrop={handleDrop}
-                                    className={`p-8 flex flex-col items-center justify-center gap-4 h-64 transition-colors ${isDragging ? "bg-yellow-100" : ""}`}
+                                    className={`p-8 flex flex-col items-center justify-center gap-4 h-64 transition-colors ${isDragging ? "bg-accent-100" : ""}`}
                                 >
                                   <div className="flex gap-4">
                                     <button type="button" onClick={() => fileInputRef.current?.click()} className="flex flex-col items-center justify-center bg-white p-4 rounded-xl shadow-sm hover:shadow-md border border-slate-300 transition-all w-24 h-24">
@@ -510,10 +511,10 @@ export default function Home() {
                 <hr className="border-slate-100"/>
                 <button
                     type="button" role="switch" aria-checked={isTurbo} onClick={() => setIsTurbo(!isTurbo)}
-                    className={`w-full text-left p-3 rounded-xl border-2 flex justify-between items-center ${isTurbo ? 'bg-yellow-100 border-yellow-500' : 'bg-slate-50 border-slate-300'}`}
+                    className={`w-full text-left p-3 rounded-xl border-2 flex justify-between items-center ${isTurbo ? 'bg-accent-100 border-accent-500' : 'bg-slate-50 border-slate-300'}`}
                 >
                   <span className="flex items-center gap-2">
-                    <span className={`p-1.5 rounded-full ${isTurbo ? 'bg-yellow-500 text-black' : 'bg-slate-200 text-slate-600'}`}><Zap size={16} fill={isTurbo?"black":"none"}/></span>
+                    <span className={`p-1.5 rounded-full ${isTurbo ? 'bg-accent-500 text-black' : 'bg-slate-200 text-slate-600'}`}><Zap size={16} fill={isTurbo?"black":"none"}/></span>
                     <span>
                       <span className="block text-xs uppercase font-bold">Mode turbo</span>
                       <span className="block text-xs text-slate-600">{isTurbo ? "Plus rapide, qualité un peu moindre." : "Plus lent, meilleure qualité."}</span>
@@ -524,7 +525,7 @@ export default function Home() {
 
                 <button
                     disabled={loading || !prompt.trim() || (mode !== "text" && !selectedFile)}
-                    className="w-full bg-slate-900 hover:bg-slate-700 disabled:opacity-60 disabled:hover:bg-slate-900 text-yellow-400 font-black py-4 rounded-xl shadow-[0_4px_0_rgba(0,0,0,0.2)] active:translate-y-1 transition-all flex justify-center gap-2"
+                    className="w-full bg-slate-900 hover:bg-slate-700 disabled:opacity-60 disabled:hover:bg-slate-900 text-accent-400 font-black py-4 rounded-xl shadow-[0_4px_0_rgba(0,0,0,0.2)] active:translate-y-1 transition-all flex justify-center gap-2"
                 >
                   {loading ? <Loader2 className="animate-spin"/> : <Sparkles/>}
                   {loading ? `GÉNÉRATION… ${elapsedLabel}` : "GÉNÉRER"}
@@ -537,7 +538,7 @@ export default function Home() {
               </form>
               <div role="status" aria-live="polite">
                 {loading && (
-                    <p className="mt-4 p-3 bg-yellow-100 border-2 border-yellow-500 rounded-lg text-sm font-bold">
+                    <p className="mt-4 p-3 bg-accent-100 border-2 border-accent-500 rounded-lg text-sm font-bold">
                       Génération en cours ({elapsedLabel}). Cela peut prendre plusieurs minutes : garde cet onglet ouvert, l&apos;image apparaîtra dans la galerie.
                     </p>
                 )}
@@ -559,7 +560,7 @@ export default function Home() {
                             .then(() => { setLinkCopied(true); setTimeout(() => setLinkCopied(false), 2500); })
                             .catch(() => setError("Copie impossible : autorise l'accès au presse-papiers."));
                       }}
-                      className="min-h-11 px-3 rounded-full border border-slate-300 bg-slate-50 hover:bg-yellow-100 text-xs font-bold flex items-center gap-1"
+                      className="min-h-11 px-3 rounded-full border border-slate-300 bg-slate-50 hover:bg-accent-100 text-xs font-bold flex items-center gap-1"
                   >
                     <Link2 size={14} aria-hidden="true" /> {linkCopied ? "Lien copié" : "Copier mon lien d'accès"}
                   </button>
@@ -574,7 +575,7 @@ export default function Home() {
                     <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
                       {loading && currentPage === 1 && (
                           <div className="bg-white p-2 rounded-xl border-2 border-dashed border-slate-900" aria-hidden="true">
-                            <div className="w-full aspect-square rounded-lg bg-yellow-100 animate-pulse flex flex-col items-center justify-center gap-2 text-slate-900">
+                            <div className="w-full aspect-square rounded-lg bg-accent-100 animate-pulse flex flex-col items-center justify-center gap-2 text-slate-900">
                               <Loader2 className="animate-spin" size={28}/>
                               <span className="font-black tabular-nums">{elapsedLabel}</span>
                             </div>
@@ -589,8 +590,8 @@ export default function Home() {
                             </button>
                             <p className="mt-2 text-xs font-bold text-slate-700 line-clamp-1">{img.prompt}</p>
                             <div className="absolute bottom-10 right-3 flex gap-2 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity">
-                              <button type="button" onClick={() => setSelectedImage(img)} aria-label="Agrandir" className="bg-white text-slate-900 shadow p-3 rounded-full hover:bg-yellow-200"><Maximize2 size={20} /></button>
-                              <button type="button" onClick={() => downloadImage(img.url, `simpson-${img.prompt}.png`)} aria-label="Télécharger" className="bg-white text-slate-900 shadow p-3 rounded-full hover:bg-yellow-200"><Download size={20} /></button>
+                              <button type="button" onClick={() => setSelectedImage(img)} aria-label="Agrandir" className="bg-white text-slate-900 shadow p-3 rounded-full hover:bg-accent-200"><Maximize2 size={20} /></button>
+                              <button type="button" onClick={() => downloadImage(img.url, `simpson-${img.prompt}.png`)} aria-label="Télécharger" className="bg-white text-slate-900 shadow p-3 rounded-full hover:bg-accent-200"><Download size={20} /></button>
                             </div>
                           </div>
                       ))}
@@ -599,9 +600,9 @@ export default function Home() {
               </div>
               {gallery.length > ITEMS_PER_PAGE && (
                   <div className="flex justify-center items-center gap-4 mt-8 pt-6 border-t border-slate-200">
-                    <button onClick={prevPage} disabled={currentPage === 1} aria-label="Page précédente" className="p-3 rounded-full bg-slate-100 hover:bg-yellow-200 disabled:opacity-30"><ChevronLeft size={20}/></button>
+                    <button onClick={prevPage} disabled={currentPage === 1} aria-label="Page précédente" className="p-3 rounded-full bg-slate-100 hover:bg-accent-200 disabled:opacity-30"><ChevronLeft size={20}/></button>
                     <span className="font-bold text-slate-700 text-sm">Page {currentPage} / {totalPages}</span>
-                    <button onClick={nextPage} disabled={currentPage === totalPages} aria-label="Page suivante" className="p-3 rounded-full bg-slate-100 hover:bg-yellow-200 disabled:opacity-30"><ChevronRight size={20}/></button>
+                    <button onClick={nextPage} disabled={currentPage === totalPages} aria-label="Page suivante" className="p-3 rounded-full bg-slate-100 hover:bg-accent-200 disabled:opacity-30"><ChevronRight size={20}/></button>
                   </div>
               )}
             </div>
