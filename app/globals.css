@@ -10,17 +10,28 @@
 [data-style="southpark"] { --a100: #e0f2fe; --a200: #bae6fd; --a400: #38bdf8; --a500: #0ea5e9; }
 [data-style="naruto"]    { --a100: #ffedd5; --a200: #fed7aa; --a400: #fb923c; --a500: #f97316; }
 
-/* Forme et typo propres à chaque anime (polices système : rien à télécharger). Simpsons garde les valeurs par défaut. */
+/* Forme, typo et fond propres à chaque anime. Simpsons garde les formes par défaut. */
+[data-style] { background-attachment: fixed; background-repeat: no-repeat; }
+[data-style="simpsons"] { /* nuages blancs du générique */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1200' height='400'%3E%3Cg fill='%23fff' fill-opacity='.55'%3E%3Cellipse cx='200' cy='90' rx='110' ry='34'/%3E%3Cellipse cx='260' cy='70' rx='70' ry='34'/%3E%3Cellipse cx='820' cy='170' rx='130' ry='38'/%3E%3Cellipse cx='890' cy='148' rx='80' ry='36'/%3E%3Cellipse cx='1060' cy='60' rx='90' ry='26'/%3E%3C/g%3E%3C/svg%3E");
+  background-size: 100% auto; background-position: top;
+}
 [data-style="southpark"] {
   --radius-xl: 0.25rem; --radius-3xl: 0.5rem; --radius-full: 0.375rem; /* papier découpé : coins presque droits */
-  font-family: "Comic Sans MS", "Comic Neue", "Chalkboard SE", sans-serif;
+  font-family: var(--font-southpark), "Comic Sans MS", sans-serif;
+  /* montagnes plates et neige en bas de page */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 300' preserveAspectRatio='none'%3E%3Cpath fill='%2338688f' d='M0 300V150l140-90 120 80 160-110 170 120 150-90 190 110 140-70 130 80v120z'/%3E%3Cpath fill='%23fff' d='M0 300V240c150-30 300-20 450 0s300 30 450 0 200-20 300 0v60z'/%3E%3C/svg%3E");
+  background-size: 100% 28vh; background-position: bottom;
 }
-[data-style="southpark"] h1 { text-shadow: 3px 3px 0 var(--a400); letter-spacing: 0.02em; }
+[data-style="southpark"] h1 { text-shadow: 3px 3px 0 var(--a400); letter-spacing: 0.03em; }
 [data-style="naruto"] {
   --radius-xl: 0; --radius-3xl: 0; --radius-full: 0; /* kunaï : angles vifs */
   font-family: "Trebuchet MS", "Segoe UI", sans-serif;
+  /* spirales du village de Konoha, en filigrane */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cpath d='M80 80m0 0c0-6 8-8 11-3s-1 14-9 14-16-8-14-18 14-20 28-16 22 20 18 34-22 26-38 22-30-24-24-42' fill='none' stroke='%23000' stroke-opacity='.09' stroke-width='6' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-size: 160px 160px; background-repeat: repeat;
 }
-[data-style="naruto"] h1 { font-family: Impact, "Arial Narrow", sans-serif; font-style: italic; letter-spacing: 0.06em; transform: skewX(-8deg); transform-origin: left; }
+[data-style="naruto"] h1 { font-family: var(--font-naruto), Impact, sans-serif; font-style: normal; letter-spacing: 0.04em; transform: skewX(-6deg); transform-origin: left; }
 
 @theme inline {
   --color-accent-100: var(--a100);

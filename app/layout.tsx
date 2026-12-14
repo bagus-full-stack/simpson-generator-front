@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Patrick_Hand, Permanent_Marker } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -11,6 +11,10 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
+
+// Une police par anime : écriture à la main pour South Park, trait de pinceau pour Naruto.
+const southparkFont = Patrick_Hand({ variable: "--font-southpark", weight: "400", subsets: ["latin"] });
+const narutoFont = Permanent_Marker({ variable: "--font-naruto", weight: "400", subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Simpsons Maker",
@@ -25,7 +29,7 @@ export default function RootLayout({
   return (
     <html lang="fr" suppressHydrationWarning>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${southparkFont.variable} ${narutoFont.variable} antialiased`}
       >
         {children}
       </body>
